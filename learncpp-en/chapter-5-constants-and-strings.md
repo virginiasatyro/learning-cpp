@@ -98,6 +98,15 @@ int main()
 
 - <span style="color:green">**BEST PRACTICE**</span>: Don’t use ```const``` when returning by value.
 
+### Why variables should be made constant
+
+- It reduces the chance of **bugs**.
+- It provides more opportunity for the compiler to **optimize programs**. 
+- Most importantly, it reduces the overall complexity of our programs (const cannot be changed, period).
+
+- <span style="color:yellow">**KEY INSIGHT**</span>: Every moving part in a system increases complexity and the risk of defect or failure. Non-constant variables are moving parts, while constant variables are not.
+- <span style="color:green">**BEST PRACTICE**</span>: Make variables constant whenever possible. Exception cases include by-value function parameters and by-value return types, which should generally not be made constant.
+
 ### Object-like macros with substitution text
 
 ```C++
@@ -144,7 +153,7 @@ int main()
 
 - In many applications, a given named constant needs to be used throughout your code (not just in one file). These can include physics or mathematical constants that don’t change (e.g. pi or Avogadro’s number), or application-specific “tuning” values (e.g. friction or gravity coefficients). *Instead of redefining these every time they are needed, it’s better to declare them once in a central location and use them wherever needed* (inline variables).
 
-### Type qualifiers
+### Nomenclature: type qualifiers
 
 - The ```const``` used to declare a constant variable is called a **const type qualifier** (or **const qualifier** for short).
 
@@ -200,6 +209,17 @@ int main()
 }
 ```
 
+```C++
+int main()
+{
+    int a { 5 };          // ok: types match
+    unsigned int b { 6 }; // ok: compiler will convert int value 6 to unsigned int value 6
+    long c { 7 };         // ok: compiler will convert int value 7 to long value 7
+
+    return 0;
+}
+```
+
 ### Floating point literals
 
 ```C++
@@ -237,11 +257,11 @@ double electronCharge { 1.6e-19 }; // charge on an electron is 1.6 x 10^-19
 
 - C-style string literals:
 
-1) All C-style string literals have an implicit **null terminator**. Consider a string such as "hello". While this C-style string appears to only have five characters, it actually has six: 'h', 'e', 'l‘, 'l', 'o', and '\0' (a character with ASCII code 0).
+1) All **C-style string** literals have an implicit **null terminator**. Consider a string such as "hello". While this C-style string appears to only have five characters, it actually has six: 'h', 'e', 'l‘, 'l', 'o', and '\0' (a character with ASCII code 0).
 
 2) Unlike most other literals (which are values, not objects), C-style string literals are const objects that are created at the start of the program and are guaranteed to exist for the entirety of the program. 
 
-- <span style="color:green">**BEST PRACTICE**</span>: C-style string literals are const objects that are created at the start of the program and are guaranteed to exist for the entirety of the program.
+- <span style="color:yellow">**KEY INSIGHT**</span>: C-style string literals are const objects that are created at the start of the program and are guaranteed to exist for the entirety of the program.
 
 ### Magic numbers
 
@@ -380,13 +400,28 @@ int main()
 
     return 0;
 }
+/*
+1010
+0b1010
+1010 0b1010
+*/
 ```
 
-## [5.4 Constant expressions and compile-time optimization](https://www.learncpp.com/cpp-tutorial/constant-expressions-and-compile-time-optimization/)
+## [5.4 The as-if rule and compile-time optimization](https://www.learncpp.com/cpp-tutorial/the-as-if-rule-and-compile-time-optimization/)
+
+### Introduction to optimization
+
+- In programming, **optimization** is the process of modifying software to make it work more efficiently (e.g. to run faster, or use fewer resources). Optimization can have a huge impact on the overall performance level of an application.
+
+- Some types of optimization are typically done by hand. A program called a **profiler** can be used to see how long various parts of the program are taking to run, and which are impacting overall performance. The programmer can then look for ways to alleviate those performance issues. Because hand-optimization is slow, programmers typically focuses on making high-level improvements that will have a large impact (such as choosing more performant algorithms, optimizing data storage and access, reducing resource utilization, parallelizing tasks, etc…)
+
+- Other kinds of optimization can be performed automatically. A program that optimizes another program is called an **optimizer**. Optimizers typically work at a low-level, looking for ways to improve statements or expressions by rewriting, reordering, or eliminating them. For example, when you write ```i = i * 2;```, the optimizer might rewrite this as ```i *= 2;```, ```i += i;```, or ```i <<= 1;```. For integral values, all of these produce the same result, but one might be faster than the others on a given *architecture*. 
+
+- <span style="color:yellow">**KEY INSIGHT**</span>: Optimizing compilers allow programmers to focus on writing code that is readable and maintainable without sacrificing performance.
 
 ### The as-if rule
 
--  The **as-if rule** says that the compiler can modify a program however it likes in order to produce more optimized code, so long as those modifications do not affect a program’s “observable behavior”.
+-  The **as-if rule** says that the compiler can modify a program however it likes in order to produce more *optimized code*, so long as those modifications do not affect a program’s “observable behavior”.
 
 ### An optimization opportunity
 
@@ -400,12 +435,15 @@ int main()
 
 	return 0;
 }
+/*
+7
+*/
 // If this program were compiled exactly as it was written (with no optimizations), the compiler would generate an executable that calculates the result of 3 + 4 at runtime.
 ```
 
-### Compile-time evaluation of expressions
+### An optimization opportunity
 
-- Modern C++ compilers are able to *evaluate some expressions at compile-time*. When this occurs, the compiler can replace the expression with the result of the expression.
+- Modern C++ compilers are able to *evaluate some expressions at compile-time*. When this occurs, the compiler can replace the expression with the result of the expression (**compile-time evaluation**).
 
 ```C++
 #include <iostream>
@@ -420,22 +458,14 @@ int main()
 // This program produces the same output (7) as the prior version, but the resulting executable no longer needs to spend CPU cycles calculating 3 + 4 at runtime!
 ```
 
-### Constant expressions
+### Compile-time evaluation
 
-- A **constant expression** is an expression that contains only compile-time constants and operators/functions that support compile-time evaluation.
+- <span style="color:yellow">**KEY INSIGHT**</span>: Compile-time evaluation allows the compiler to do work at compile-time that would otherwise be done at runtime. Because such expressions no longer need to be evaluated at runtime, the resulting executables are faster and smaller (at the cost of slightly slower compilation times).
 
-- A **compile-time constant** is a constant whose value must be known at compile time. This includes: *Literals* (e.g. ‘5’, ‘1.2’), *Constexpr* variables, *Const* integral variables with a constant expression initializer, *Non-type template* parameters.
+### Constant folding
 
-- Const variables that are not compile-time constants are sometimes called **runtime constants**. Runtime constants cannot be used in a constant expression.
 
-f,
-.
-.
-.
-.
-.
-.
-.
+
 
 ## [5.5 Constexpr variables](https://www.learncpp.com/cpp-tutorial/constexpr-variables/)
 

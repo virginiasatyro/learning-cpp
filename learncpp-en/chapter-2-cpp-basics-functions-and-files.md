@@ -739,7 +739,7 @@ int main()
 }
 ```
 
-![Alt text](image.png)
+![Alt text](img/image.png)
 
 ### How including definitions in a header file results in a violation of the one-definition rule
 
